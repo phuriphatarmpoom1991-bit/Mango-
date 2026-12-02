@@ -1,0 +1,6 @@
+{
+  "name": "ThaiLend Ledger — ระบบจัดการลูกหนี้และคำขอสินเชื่อ",
+  "description": "เว็บแอปพลิเคชันจัดการลูกหนี้ครบวงจร ประกอบด้วยฟอร์มลงทะเบียนขอสินเชื่อพร้อมปักหมุดแผนที่ Google Maps สำหรับลูกค้า และแดชบอร์ดเจ้าของกิจการสำหรับติดตามรายชื่อลูกหนี้ สถานะการชำระเงิน และระบบแจ้งเตือน",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

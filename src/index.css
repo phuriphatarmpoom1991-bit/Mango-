@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Thai", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.app-logo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #eef2f6;
+}
+
+.app-logo-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  background-image: url("/app-logo.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.14;
+  filter: blur(18px) saturate(1.1);
+  transform: scale(1.06);
+}
+
+.app-logo-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/app-logo.jpg");
+  background-size: min(700px, 88vw);
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: 0.24;
+  -webkit-mask-image: radial-gradient(circle at center, #000 50%, transparent 82%);
+  mask-image: radial-gradient(circle at center, #000 50%, transparent 82%);
+}

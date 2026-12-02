@@ -1,0 +1,468 @@
+{
+  "entities": {
+    "Debtor": {
+      "title": "Debtor",
+      "description": "Customer loan application and active debtor ledger record including personal, employment, pinned location, and repayment status.",
+      "type": "object",
+      "properties": {
+        "applicantUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the applicant who submitted the form.",
+          "maxLength": 128
+        },
+        "applicantEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email of the applicant.",
+          "maxLength": 150
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the customer/debtor.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "nationalId": {
+          "type": "string",
+          "description": "13-digit Thai national ID or reference ID.",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^[0-9\\-]{5,20}$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Primary mobile phone number.",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "lineId": {
+          "type": "string",
+          "description": "Optional LINE ID for contact.",
+          "maxLength": 60
+        },
+        "occupation": {
+          "type": "string",
+          "description": "Occupation or job title.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Employer or business name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "monthlyIncome": {
+          "type": "number",
+          "description": "Monthly income in THB."
+        },
+        "workPhone": {
+          "type": "string",
+          "description": "Workplace phone number.",
+          "maxLength": 20
+        },
+        "addressText": {
+          "type": "string",
+          "description": "Detailed residential address text.",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "mapPlaceName": {
+          "type": "string",
+          "description": "Resolved place name or landmark from Google Maps.",
+          "maxLength": 250
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude of pinned address."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude of pinned address."
+        },
+        "requestedAmount": {
+          "type": "number",
+          "description": "Loan amount requested by the customer in THB."
+        },
+        "approvedAmount": {
+          "type": "number",
+          "description": "Principal amount approved by the owner in THB."
+        },
+        "interestRate": {
+          "type": "number",
+          "description": "Monthly interest rate percentage."
+        },
+        "termMonths": {
+          "type": "number",
+          "description": "Repayment term in months."
+        },
+        "totalPaid": {
+          "type": "number",
+          "description": "Total amount repaid so far in THB."
+        },
+        "loanDate": {
+          "type": "string",
+          "description": "Loan document and interest calculation start date in YYYY-MM-DD format.",
+          "maxLength": 20
+        },
+        "nextDueDate": {
+          "type": "string",
+          "description": "Next installment due date in YYYY-MM-DD format.",
+          "maxLength": 20
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Owner review decision status."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "partial", "paid", "overdue"],
+          "description": "Current repayment status."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Internal owner notes on this debtor.",
+          "maxLength": 500
+        },
+        "referencePhone": {
+          "type": "string",
+          "description": "Reference contact phone number provided by the applicant.",
+          "maxLength": 20
+        },
+        "facebookUrl": {
+          "type": "string",
+          "description": "Facebook profile link or handle of the applicant.",
+          "maxLength": 250
+        },
+        "instagramUrl": {
+          "type": "string",
+          "description": "Instagram profile link or handle of the applicant.",
+          "maxLength": 250
+        },
+        "tiktokUrl": {
+          "type": "string",
+          "description": "TikTok profile link or handle of the applicant.",
+          "maxLength": 250
+        },
+        "documentName": {
+          "type": "string",
+          "description": "Original filename of the uploaded supporting document.",
+          "maxLength": 160
+        },
+        "documentDataUrl": {
+          "type": "string",
+          "description": "Compressed image data URL of the uploaded supporting document.",
+          "maxLength": 500000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "applicantUid",
+        "applicantEmail",
+        "fullName",
+        "nationalId",
+        "phone",
+        "lineId",
+        "occupation",
+        "companyName",
+        "monthlyIncome",
+        "workPhone",
+        "addressText",
+        "mapPlaceName",
+        "lat",
+        "lng",
+        "requestedAmount",
+        "approvedAmount",
+        "interestRate",
+        "termMonths",
+        "totalPaid",
+        "nextDueDate",
+        "approvalStatus",
+        "paymentStatus",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Individual repayment transaction recorded under a debtor.",
+      "type": "object",
+      "properties": {
+        "debtorId": {
+          "type": "string",
+          "description": "Parent debtor document ID.",
+          "maxLength": 128
+        },
+        "amount": {
+          "type": "number",
+          "description": "Payment amount in THB."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["transfer", "cash", "promptpay"],
+          "description": "Payment channel used."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional receipt or installment reference note.",
+          "maxLength": 200
+        },
+        "recordedByUid": {
+          "type": "string",
+          "description": "Admin UID who recorded the payment.",
+          "maxLength": 128
+        },
+        "paidAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when payment was recorded."
+        }
+      },
+      "required": [
+        "debtorId",
+        "amount",
+        "paymentMethod",
+        "note",
+        "recordedByUid",
+        "paidAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Owner alert and notification record for new applications, overdue accounts, due dates, payments, and customer slip submissions.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["new_application", "overdue_alert", "due_soon", "payment_received", "slip_submitted"],
+          "description": "Category of the alert."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short notification title.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "description": "Detailed notification message.",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "debtorId": {
+          "type": "string",
+          "description": "Related debtor document ID.",
+          "maxLength": 128
+        },
+        "debtorName": {
+          "type": "string",
+          "description": "Display name of the related debtor.",
+          "maxLength": 120
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Whether the owner has read/acknowledged the notification."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of the user who triggered the notification.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of notification creation."
+        },
+        "slipAmount": {
+          "type": "number",
+          "description": "Optional detected transfer slip amount in THB."
+        },
+        "calculatedRemaining": {
+          "type": "number",
+          "description": "Optional auto-calculated remaining loan balance in THB."
+        },
+        "calculatedNextDueDate": {
+          "type": "string",
+          "description": "Optional auto-calculated next payment due date in YYYY-MM-DD format.",
+          "maxLength": 20
+        },
+        "paymentKind": {
+          "type": "string",
+          "enum": ["", "rollover", "principal", "full"],
+          "description": "Optional payment classification for slip submissions."
+        }
+      },
+      "required": [
+        "type",
+        "title",
+        "message",
+        "debtorId",
+        "debtorName",
+        "isRead",
+        "createdByUid",
+        "createdAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Chat message between customer and owner under a debtor record, supporting text, images, and transfer slips with auto-calculation metadata.",
+      "type": "object",
+      "properties": {
+        "debtorId": {
+          "type": "string",
+          "description": "Parent debtor document ID.",
+          "maxLength": 128
+        },
+        "applicantUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the customer/applicant on the parent debtor.",
+          "maxLength": 128
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message sender.",
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of the sender.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["customer", "owner"],
+          "description": "Role of the sender."
+        },
+        "messageKind": {
+          "type": "string",
+          "enum": ["text", "slip", "image"],
+          "description": "Type of chat message."
+        },
+        "text": {
+          "type": "string",
+          "description": "Chat message body.",
+          "maxLength": 1000
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "description": "Compressed base64 image data URL for attached slips or photos.",
+          "maxLength": 500000
+        },
+        "slipAmount": {
+          "type": "number",
+          "description": "Extracted transfer amount from slip in THB (0 if not a slip)."
+        },
+        "slipBankName": {
+          "type": "string",
+          "description": "Detected bank or wallet name on the slip.",
+          "maxLength": 120
+        },
+        "slipTransferDateTime": {
+          "type": "string",
+          "description": "Detected transfer date and time text on the slip.",
+          "maxLength": 120
+        },
+        "slipReferenceNo": {
+          "type": "string",
+          "description": "Detected transaction reference code on the slip.",
+          "maxLength": 120
+        },
+        "paymentKind": {
+          "type": "string",
+          "enum": ["", "rollover", "principal", "full"],
+          "description": "Payment calculation mode for the slip."
+        },
+        "calculatedRemaining": {
+          "type": "number",
+          "description": "Auto-calculated remaining balance after this transfer in THB."
+        },
+        "calculatedNextDueDate": {
+          "type": "string",
+          "description": "Auto-calculated next due date in YYYY-MM-DD format.",
+          "maxLength": 20
+        },
+        "verifiedByOwner": {
+          "type": "boolean",
+          "description": "Whether the owner has confirmed and posted this slip into the ledger."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of message creation."
+        }
+      },
+      "required": [
+        "debtorId",
+        "applicantUid",
+        "senderUid",
+        "senderName",
+        "senderRole",
+        "messageKind",
+        "text",
+        "imageDataUrl",
+        "slipAmount",
+        "slipBankName",
+        "slipTransferDateTime",
+        "slipReferenceNo",
+        "paymentKind",
+        "calculatedRemaining",
+        "calculatedNextDueDate",
+        "verifiedByOwner",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized owner/admin lookup record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email address.",
+          "maxLength": 150
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin was added."
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/debtors/{debtorId}": {
+      "schema": { "$ref": "#/entities/Debtor" },
+      "description": "Stores customer loan applications and debtor records."
+    },
+    "/debtors/{debtorId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Subcollection storing repayment transactions for a specific debtor."
+    },
+    "/debtors/{debtorId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Subcollection storing chat messages, images, and transfer slips between the debtor and owner."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Stores system and owner alerts for debtor events."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin access registry."
+    }
+  }
+}

@@ -1,0 +1,423 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'mankhngfinaens@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidNumber(val, min, max) {
+      return (val is int || val is float) && val >= min && val <= max;
+    }
+
+    function isValidDebtor(data) {
+      return data.keys().hasAll([
+        'applicantUid',
+        'applicantEmail',
+        'fullName',
+        'nationalId',
+        'phone',
+        'lineId',
+        'occupation',
+        'companyName',
+        'monthlyIncome',
+        'workPhone',
+        'addressText',
+        'mapPlaceName',
+        'lat',
+        'lng',
+        'requestedAmount',
+        'approvedAmount',
+        'interestRate',
+        'termMonths',
+        'totalPaid',
+        'nextDueDate',
+        'approvalStatus',
+        'paymentStatus',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'applicantUid',
+        'applicantEmail',
+        'fullName',
+        'nationalId',
+        'phone',
+        'lineId',
+        'occupation',
+        'companyName',
+        'monthlyIncome',
+        'workPhone',
+        'addressText',
+        'mapPlaceName',
+        'lat',
+        'lng',
+        'requestedAmount',
+        'approvedAmount',
+        'interestRate',
+        'termMonths',
+        'totalPaid',
+        'loanDate',
+        'nextDueDate',
+        'approvalStatus',
+        'paymentStatus',
+        'notes',
+        'referencePhone',
+        'facebookUrl',
+        'instagramUrl',
+        'tiktokUrl',
+        'documentName',
+        'documentDataUrl',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.applicantUid is string && data.applicantUid.size() > 0 && data.applicantUid.size() <= 128 &&
+      data.applicantEmail is string && data.applicantEmail.size() > 0 && data.applicantEmail.size() <= 150 &&
+      data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+      data.nationalId is string && data.nationalId.size() >= 5 && data.nationalId.size() <= 20 && data.nationalId.matches('^[0-9\\-]{5,20}$') &&
+      data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+      data.lineId is string && data.lineId.size() <= 60 &&
+      data.occupation is string && data.occupation.size() >= 2 && data.occupation.size() <= 100 &&
+      data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120 &&
+      isValidNumber(data.monthlyIncome, 0, 999999999999) &&
+      data.workPhone is string && data.workPhone.size() <= 20 &&
+      data.addressText is string && data.addressText.size() >= 5 && data.addressText.size() <= 400 &&
+      data.mapPlaceName is string && data.mapPlaceName.size() <= 250 &&
+      isValidNumber(data.lat, -90, 90) &&
+      isValidNumber(data.lng, -180, 180) &&
+      isValidNumber(data.requestedAmount, 1, 999999999999) &&
+      isValidNumber(data.approvedAmount, 0, 999999999999) &&
+      isValidNumber(data.interestRate, 0, 100) &&
+      isValidNumber(data.termMonths, 1, 120) &&
+      isValidNumber(data.totalPaid, 0, 999999999999) &&
+      (!('loanDate' in data) || (data.loanDate is string && data.loanDate.size() <= 20)) &&
+      data.nextDueDate is string && data.nextDueDate.size() <= 20 &&
+      data.approvalStatus in ['pending', 'approved', 'rejected'] &&
+      data.paymentStatus in ['unpaid', 'partial', 'paid', 'overdue'] &&
+      data.notes is string && data.notes.size() <= 500 &&
+      (!('referencePhone' in data) || (data.referencePhone is string && data.referencePhone.size() <= 20)) &&
+      (!('facebookUrl' in data) || (data.facebookUrl is string && data.facebookUrl.size() <= 250)) &&
+      (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 250)) &&
+      (!('tiktokUrl' in data) || (data.tiktokUrl is string && data.tiktokUrl.size() <= 250)) &&
+      (!('documentName' in data) || (data.documentName is string && data.documentName.size() <= 160)) &&
+      (!('documentDataUrl' in data) || (data.documentDataUrl is string && data.documentDataUrl.size() <= 500000 && (data.documentDataUrl.size() == 0 || data.documentDataUrl.matches('^data:image/.*')))) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll([
+        'debtorId',
+        'amount',
+        'paymentMethod',
+        'note',
+        'recordedByUid',
+        'paidAt'
+      ]) &&
+      data.keys().hasOnly([
+        'debtorId',
+        'amount',
+        'paymentMethod',
+        'note',
+        'recordedByUid',
+        'paidAt'
+      ]) &&
+      data.debtorId is string && data.debtorId.size() > 0 && data.debtorId.size() <= 128 &&
+      isValidNumber(data.amount, 1, 999999999999) &&
+      data.paymentMethod in ['transfer', 'cash', 'promptpay'] &&
+      data.note is string && data.note.size() <= 200 &&
+      data.recordedByUid is string && data.recordedByUid.size() > 0 && data.recordedByUid.size() <= 128 &&
+      data.paidAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+        'type',
+        'title',
+        'message',
+        'debtorId',
+        'debtorName',
+        'isRead',
+        'createdByUid',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'type',
+        'title',
+        'message',
+        'debtorId',
+        'debtorName',
+        'isRead',
+        'createdByUid',
+        'createdAt',
+        'slipAmount',
+        'calculatedRemaining',
+        'calculatedNextDueDate',
+        'paymentKind'
+      ]) &&
+      data.type in ['new_application', 'overdue_alert', 'due_soon', 'payment_received', 'slip_submitted'] &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+      data.message is string && data.message.size() >= 2 && data.message.size() <= 300 &&
+      data.debtorId is string && data.debtorId.size() > 0 && data.debtorId.size() <= 128 &&
+      data.debtorName is string && data.debtorName.size() >= 2 && data.debtorName.size() <= 120 &&
+      data.isRead is bool &&
+      data.createdByUid is string && data.createdByUid.size() > 0 && data.createdByUid.size() <= 128 &&
+      data.createdAt is timestamp &&
+      (!('slipAmount' in data) || isValidNumber(data.slipAmount, 0, 100000000)) &&
+      (!('calculatedRemaining' in data) || isValidNumber(data.calculatedRemaining, 0, 200000000)) &&
+      (!('calculatedNextDueDate' in data) || (data.calculatedNextDueDate is string && data.calculatedNextDueDate.size() <= 20)) &&
+      (!('paymentKind' in data) || data.paymentKind in ['', 'rollover', 'principal', 'full']);
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll([
+        'debtorId',
+        'applicantUid',
+        'senderUid',
+        'senderName',
+        'senderRole',
+        'messageKind',
+        'text',
+        'imageDataUrl',
+        'slipAmount',
+        'slipBankName',
+        'slipTransferDateTime',
+        'slipReferenceNo',
+        'paymentKind',
+        'calculatedRemaining',
+        'calculatedNextDueDate',
+        'verifiedByOwner',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'debtorId',
+        'applicantUid',
+        'senderUid',
+        'senderName',
+        'senderRole',
+        'messageKind',
+        'text',
+        'imageDataUrl',
+        'slipAmount',
+        'slipBankName',
+        'slipTransferDateTime',
+        'slipReferenceNo',
+        'paymentKind',
+        'calculatedRemaining',
+        'calculatedNextDueDate',
+        'verifiedByOwner',
+        'createdAt'
+      ]) &&
+      data.debtorId is string && data.debtorId.size() > 0 && data.debtorId.size() <= 128 &&
+      data.applicantUid is string && data.applicantUid.size() > 0 && data.applicantUid.size() <= 128 &&
+      data.senderUid is string && data.senderUid.size() > 0 && data.senderUid.size() <= 128 &&
+      data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+      data.senderRole in ['customer', 'owner'] &&
+      data.messageKind in ['text', 'slip', 'image'] &&
+      data.text is string && data.text.size() <= 1000 &&
+      data.imageDataUrl is string && data.imageDataUrl.size() <= 500000 &&
+      (data.imageDataUrl.size() == 0 || data.imageDataUrl.matches('^data:image/.*')) &&
+      (data.text.size() > 0 || data.imageDataUrl.size() > 0) &&
+      isValidNumber(data.slipAmount, 0, 100000000) &&
+      data.slipBankName is string && data.slipBankName.size() <= 120 &&
+      data.slipTransferDateTime is string && data.slipTransferDateTime.size() <= 120 &&
+      data.slipReferenceNo is string && data.slipReferenceNo.size() <= 120 &&
+      data.paymentKind in ['', 'rollover', 'principal', 'full'] &&
+      isValidNumber(data.calculatedRemaining, 0, 200000000) &&
+      data.calculatedNextDueDate is string && data.calculatedNextDueDate.size() <= 20 &&
+      data.verifiedByOwner is bool &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 150 &&
+        data.createdAt is timestamp;
+    }
+
+    match /debtors/{debtorId} {
+      allow get: if isVerified() && isValidId(debtorId) && (
+        isAdmin() || existing().applicantUid == request.auth.uid
+      );
+
+      allow list: if isVerified() && (
+        isAdmin() || resource.data.applicantUid == request.auth.uid
+      );
+
+      allow create: if isVerified() &&
+        isValidId(debtorId) &&
+        isValidDebtor(incoming()) &&
+        incoming().applicantUid == request.auth.uid &&
+        incoming().applicantEmail == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().approvalStatus == 'pending' &&
+            incoming().paymentStatus == 'unpaid' &&
+            incoming().approvedAmount == 0 &&
+            incoming().totalPaid == 0
+          )
+        );
+
+      allow update: if isVerified() &&
+        isValidId(debtorId) &&
+        isValidDebtor(incoming()) &&
+        incoming().applicantUid == existing().applicantUid &&
+        incoming().applicantEmail == existing().applicantEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'approvalStatus', 'approvedAmount', 'interestRate', 'termMonths',
+            'loanDate', 'nextDueDate', 'paymentStatus', 'notes', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalPaid', 'paymentStatus', 'nextDueDate', 'notes', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'nationalId', 'phone', 'lineId', 'occupation',
+            'companyName', 'monthlyIncome', 'workPhone', 'addressText',
+            'mapPlaceName', 'lat', 'lng', 'loanDate', 'notes',
+            'referencePhone', 'facebookUrl', 'instagramUrl', 'tiktokUrl',
+            'documentName', 'documentDataUrl', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isAdmin() && isValidId(debtorId);
+
+      match /payments/{paymentId} {
+        allow get, list: if isAdmin() && isValidId(debtorId);
+
+        allow create: if isAdmin() &&
+          isValidId(debtorId) &&
+          isValidId(paymentId) &&
+          isValidPayment(incoming()) &&
+          incoming().debtorId == debtorId &&
+          incoming().recordedByUid == request.auth.uid &&
+          incoming().paidAt == request.time &&
+          exists(/databases/$(database)/documents/debtors/$(debtorId));
+
+        allow update, delete: if false;
+      }
+
+      match /messages/{messageId} {
+        allow get: if isVerified() && isValidId(debtorId) && isValidId(messageId) && (
+          isAdmin() || existing().applicantUid == request.auth.uid
+        );
+
+        allow list: if isVerified() && isValidId(debtorId) && (
+          isAdmin() || resource.data.applicantUid == request.auth.uid
+        );
+
+        allow create: if isVerified() &&
+          isValidId(debtorId) &&
+          isValidId(messageId) &&
+          isValidChatMessage(incoming()) &&
+          incoming().debtorId == debtorId &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/debtors/$(debtorId)) &&
+          (
+            (
+              isAdmin() &&
+              incoming().senderRole == 'owner' &&
+              incoming().applicantUid == get(/databases/$(database)/documents/debtors/$(debtorId)).data.applicantUid
+            ) ||
+            (
+              incoming().senderRole == 'customer' &&
+              incoming().verifiedByOwner == false &&
+              incoming().applicantUid == request.auth.uid &&
+              get(/databases/$(database)/documents/debtors/$(debtorId)).data.applicantUid == request.auth.uid
+            )
+          );
+
+        allow update: if isAdmin() &&
+          isValidId(debtorId) &&
+          isValidId(messageId) &&
+          isValidChatMessage(incoming()) &&
+          incoming().debtorId == existing().debtorId &&
+          incoming().applicantUid == existing().applicantUid &&
+          incoming().senderUid == existing().senderUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['verifiedByOwner']);
+
+        allow delete: if isAdmin() && isValidId(debtorId) && isValidId(messageId);
+      }
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isAdmin() && isValidId(notificationId);
+      allow list: if isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().type == 'new_application' &&
+            incoming().isRead == false &&
+            existsAfter(/databases/$(database)/documents/debtors/$(incoming().debtorId))
+          ) ||
+          (
+            incoming().type == 'slip_submitted' &&
+            incoming().isRead == false &&
+            exists(/databases/$(database)/documents/debtors/$(incoming().debtorId)) &&
+            get(/databases/$(database)/documents/debtors/$(incoming().debtorId)).data.applicantUid == request.auth.uid
+          )
+        );
+
+      allow update: if isAdmin() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+
+      allow delete: if isAdmin() && isValidId(notificationId);
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isVerified() && isValidId(adminUid) && (
+        isAdmin() || adminUid == request.auth.uid
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}
